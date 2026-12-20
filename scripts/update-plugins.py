@@ -5,15 +5,15 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import http.client
 import json
 import os
 import re
 import subprocess
 import sys
-import urllib.error
-import urllib.request
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from http import HTTPStatus
 from pathlib import Path
 from typing import Literal, Protocol
 
@@ -98,9 +98,6 @@ class UrllibGitHubClient:
         self._timeout = timeout
 
     def _get_json(self, path: str) -> object:
-        url = f"https://api.github.com{path}"
-        if not url.startswith("https://"):
-            raise ValueError(f"Refusing non-HTTPS URL: {url!r}")
         headers = {
             "Accept": "application/vnd.github+json",
             "User-Agent": "eevee-plugin-updater",
@@ -108,17 +105,19 @@ class UrllibGitHubClient:
         }
         if self._token:
             headers["Authorization"] = f"Bearer {self._token}"
-        request = urllib.request.Request(url, headers=headers)
+        conn = http.client.HTTPSConnection("api.github.com", timeout=self._timeout)
         try:
-            with urllib.request.urlopen(  # noqa: S310
-                request, timeout=self._timeout
-            ) as response:
-                return json.loads(response.read().decode("utf-8"))
-        except urllib.error.HTTPError as err:
-            body = err.read().decode("utf-8", errors="replace").strip()
+            conn.request("GET", path, headers=headers)
+            response = conn.getresponse()
+            body = response.read()
+        finally:
+            conn.close()
+        if response.status >= HTTPStatus.BAD_REQUEST:
+            message = body.decode("utf-8", errors="replace").strip()
             raise RuntimeError(
-                f"GitHub API {path} failed with HTTP {err.code}: {body}"
-            ) from err
+                f"GitHub API {path} failed with HTTP {response.status}: {message}"
+            )
+        return json.loads(body.decode("utf-8"))
 
     def get_default_head(self, owner: str, repo: str) -> str:
         payload = self._get_json(f"/repos/{owner}/{repo}/commits/HEAD")
