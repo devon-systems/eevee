@@ -3,83 +3,24 @@
   lib,
   ...
 }: let
-  pluginDefinitions = [
-    ["astronvim" "astronvim"]
-    ["astrocommunity" "astrocommunity"]
-    ["betterEscape" "better-escape.nvim"]
-    ["chezmoi" "chezmoi.nvim"]
-    ["chezmoiVim" "chezmoi.vim"]
-    ["gopher" "gopher.nvim"]
-    ["schemastore" "schemastore.nvim"]
-    ["aerialNvim" "aerial.nvim"]
-    ["ansibleVim" "ansible-vim"]
-    ["blinkCompat" "blink.compat"]
-    ["cmpDap" "cmp-dap"]
-    ["codecompanionNvim" "codecompanion.nvim"]
-    ["cratesNvim" "crates.nvim"]
-    ["friendlySnippets" "friendly-snippets"]
-    ["lazydevNvim" "lazydev.nvim"]
-    ["gitsignsNvim" "gitsigns.nvim"]
-    ["guessIndentNvim" "guess-indent.nvim"]
-    ["heirlineNvim" "heirline.nvim"]
-    ["imageNvim" "image.nvim"]
-    ["masonNvim" "mason.nvim"]
-    ["masonLspconfigNvim" "mason-lspconfig.nvim"]
-    ["masonNullLsNvim" "mason-null-ls.nvim"]
-    ["masonNvimDapNvim" "mason-nvim-dap.nvim"]
-    ["miniIcons" "mini.icons"]
-    ["luasnip" "LuaSnip"]
-    ["miniMap" "mini.map"]
-    ["neoTreeNvim" "neo-tree.nvim"]
-    ["nvimWebDevicons" "nvim-web-devicons"]
-    ["nvimAutopairs" "nvim-autopairs"]
-    ["nvimDap" "nvim-dap"]
-    ["nvimDapGo" "nvim-dap-go"]
-    ["nvimDapPython" "nvim-dap-python"]
-    ["nvimDapUi" "nvim-dap-ui"]
-    ["nvimHighlightColors" "nvim-highlight-colors"]
-    ["nvimLspFileOperations" "nvim-lsp-file-operations"]
-    ["nvimLspconfig" "nvim-lspconfig"]
-    ["nvimNio" "nvim-nio"]
-    ["nvimVtsls" "nvim-vtsls"]
-    ["nvimWindowPicker" "nvim-window-picker"]
-    ["noneLsNvim" "none-ls.nvim"]
-    ["nuiNvim" "nui.nvim"]
-    ["packageInfoNvim" "package-info.nvim"]
-    ["plenaryNvim" "plenary.nvim"]
-    ["rustaceanvim" "rustaceanvim"]
-    ["smartSplitsNvim" "smart-splits.nvim"]
-    ["snacksNvim" "snacks.nvim"]
-    ["todoCommentsNvim" "todo-comments.nvim"]
-    ["toggletermNvim" "toggleterm.nvim"]
-    ["tscNvim" "tsc.nvim"]
-    ["venvSelectorNvim" "venv-selector.nvim"]
-    ["whichKeyNvim" "which-key.nvim"]
-    ["lazyNvim" "lazy.nvim"]
-    ["astrocore" "astrocore"]
-    ["astrolsp" "astrolsp"]
-    ["astroui" "astroui"]
-    ["astrotheme" "astrotheme"]
-    ["catppuccinNvim" "catppuccin"]
-    ["resessionNvim" "resession.nvim"]
-    ["nvimTreesitterTextobjects" "nvim-treesitter-textobjects"]
-    ["nvimTsAutotag" "nvim-ts-autotag"]
-  ];
+  pluginSources = builtins.fromJSON (builtins.readFile ./sources.json);
 
   mkPluginSources = pkgs:
-    (lib.listToAttrs (map (plugin: let
-        inputName = builtins.elemAt plugin 0;
-        packageName = builtins.elemAt plugin 1;
-      in {
-        name = inputName;
-        value = pkgs.vimUtils.buildVimPlugin {
-          pname = packageName;
-          version = "unstable-${builtins.substring 0 7 inputs.${inputName}.rev}";
-          src = inputs.${inputName};
-          doCheck = false;
-        };
-      })
-      pluginDefinitions))
+    (lib.mapAttrs (
+        _: spec:
+          pkgs.vimUtils.buildVimPlugin {
+            pname = spec.packageName;
+            version =
+              if spec ? ref && spec.ref != null
+              then spec.ref
+              else "unstable-${builtins.substring 0 7 spec.rev}";
+            src = pkgs.fetchFromGitHub {
+              inherit (spec) owner repo rev hash;
+            };
+            doCheck = false;
+          }
+      )
+      pluginSources)
     // {
       blinkCmp = inputs.nvf.packages.${pkgs.stdenv.hostPlatform.system}.blink-cmp;
     };
