@@ -10,8 +10,8 @@ Run Sylveon (full language pack) or Leafeon (slim variant omitting `ansible`,
 `rust-analyzer` and `imagemagick`) directly:
 
 ```sh
-nix run github:alyraffauf/eevee#sylveon
-nix run github:alyraffauf/eevee#leafeon
+nix run github:devon-systems/eevee#sylveon
+nix run github:devon-systems/eevee#leafeon
 ```
 
 To use either configuration in your own NVF build, add the flake input and
@@ -19,7 +19,7 @@ import its module:
 
 ```nix
 {
-  inputs.eevee.url = "github:alyraffauf/eevee";
+  inputs.eevee.url = "github:devon-systems/eevee";
 
   imports = [inputs.eevee.neovimModules.sylveon]; # or neovimModules.leafeon
 }
