@@ -4,9 +4,9 @@
     "repo": "aerial.nvim",
     "packageName": "aerial.nvim",
     "track": "tag",
-    "ref": "v4.0.0",
-    "rev": "ac583c330f95bc9731c7cdf71123c0f76d1b0385",
-    "hash": "sha256-rFVYNwNkIYqJxH6bSNmXJ/e2T919NTeH+Uz1nF/JC+0="
+    "ref": "v4.1.0",
+    "rev": "fcc00b2bea7e831899087b7ba7cca073bcfe29cb",
+    "hash": "sha256-oPPaRzM9aKHFPykaLk1TfbZiweoIzBNYd27lF0kPNcE="
   },
   "ansibleVim": {
     "owner": "pearofducks",
@@ -22,26 +22,26 @@
     "repo": "astrocommunity",
     "packageName": "astrocommunity",
     "track": "branch",
-    "rev": "a7f6b7d6c8d12b783484e9988ec1718affccfdff",
-    "hash": "sha256-3b6HtM0U5mqs9JbHoEDlJjDz8FpKkPCq9Kpm+1K1i9Q="
+    "rev": "7bcabe72c0accd1676f2e7d8a71603f1fb07b9b1",
+    "hash": "sha256-S1NQPGqeu78nV0r8noXr42MVqllvCnB7ZVCBtx3TGXM="
   },
   "astrocore": {
     "owner": "AstroNvim",
     "repo": "astrocore",
     "packageName": "astrocore",
     "track": "tag",
-    "ref": "v3.0.8",
-    "rev": "da804bb819c82f5b6044cff2f5d4f171ac4d7d1f",
-    "hash": "sha256-xpO2fcUuzZneBMLfykQpyknWU3pE7mrEZBZtGX+/QTw="
+    "ref": "v3.1.2",
+    "rev": "f1ebf1d5b0bf4d92ab8c276a222fb39e02aad63e",
+    "hash": "sha256-rdn45y1i9YgqwoyGyzLS+fy7gh83XUSfSf8L5ek/hLo="
   },
   "astrolsp": {
     "owner": "AstroNvim",
     "repo": "astrolsp",
     "packageName": "astrolsp",
     "track": "tag",
-    "ref": "v4.0.1",
-    "rev": "9b9182bc64fad69638ca4fba33e458b60aea11db",
-    "hash": "sha256-blKHK0dxMS1cW+8bk8wyWGmigLWkp2sl7wzxA5AW3tg="
+    "ref": "v4.1.0",
+    "rev": "41810aa99789c5fcd2480a0e4ba27d3038afdd61",
+    "hash": "sha256-0cGeeh84Hl5GKWzyncxgqyyP5km5OskQx8bOW7z+kd4="
   },
   "astronvim": {
     "owner": "AstroNvim",
@@ -56,9 +56,9 @@
     "repo": "astrotheme",
     "packageName": "astrotheme",
     "track": "tag",
-    "ref": "v4.12.0",
-    "rev": "37afa2a78ce4d8d3d70827f84710c14b78c5d071",
-    "hash": "sha256-jDj0rDfGifyC9aTxhN0Ps9OD/s0U2Wvkgfk7mqTFG0Q="
+    "ref": "v4.14.0",
+    "rev": "83c077c29195882f9583b45ea41154b2fb8935fb",
+    "hash": "sha256-wbJi34s3cPRTD0QEV2hWN1vywWlRYlIDVFTFj1sJMxM="
   },
   "astroui": {
     "owner": "AstroNvim",
@@ -123,9 +123,9 @@
     "repo": "codecompanion.nvim",
     "packageName": "codecompanion.nvim",
     "track": "tag",
-    "ref": "v19.22.0",
-    "rev": "2b959b2bf5fdb13e3b333c078ba549996e477b7c",
-    "hash": "sha256-JYxW59FelB2vvC0Yr7eV2vqKeIIUzPs79ohmgVRc91Q="
+    "ref": "v19.27.0",
+    "rev": "6794c8bcbe9e8614588749cafb5de29d7fa57c3b",
+    "hash": "sha256-8iJyUnsgdJsLqrMKasoaDjSiAwgWAEujF6GMEF9Jq2k="
   },
   "cratesNvim": {
     "owner": "saecki",
@@ -251,27 +251,27 @@
     "repo": "mini.icons",
     "packageName": "mini.icons",
     "track": "tag",
-    "ref": "v0.18.0",
-    "rev": "e56797f90192d81f1fda02e662fc3e8e3d775027",
-    "hash": "sha256-Lr5/aHSnwfDAidvGTIOfEvp0lNpnp5kFNnIUSssnaOw="
+    "ref": "v0.19.0",
+    "rev": "5d58117d176c133f4cb5585ec8cb3450881c89a0",
+    "hash": "sha256-D5KqY7guWTNNB7XePf2mDIwKGkTLZnpLpJJ5H53ZUr4="
   },
   "miniMap": {
     "owner": "nvim-mini",
     "repo": "mini.map",
     "packageName": "mini.map",
     "track": "tag",
-    "ref": "v0.18.0",
-    "rev": "7e836e3679387012f84f2a389ace740d57a93a37",
-    "hash": "sha256-c80XxN/jrC9qqCWmERaRrpNOrkDadcXuy02zr7ffvlI="
+    "ref": "v0.19.0",
+    "rev": "3fc07577bc628a967eca22500b5bad5a0b7bd55f",
+    "hash": "sha256-4QztwIvGxxH+7YUGf8P818PFNfFkEJ2uFSDLbmqgKV8="
   },
   "neoTreeNvim": {
     "owner": "nvim-neo-tree",
     "repo": "neo-tree.nvim",
     "packageName": "neo-tree.nvim",
     "track": "tag",
-    "ref": "3.41.0",
-    "rev": "83e7a2982fd12b9c3d35bc39dd5877cd91a02a61",
-    "hash": "sha256-OVYt5QMWHRs/ivFcblHcgbqNkg+xzohG+IifPJBfY3o="
+    "ref": "3.42.0",
+    "rev": "f3f3bf73414e400cf9fc13fda50f00404a8f8ab1",
+    "hash": "sha256-jZOBMPBfyHWPg4pdo7JWrl+pZ3WSxCSLqPFG7VUiDXs="
   },
   "noneLsNvim": {
     "owner": "nvimtools",
@@ -351,9 +351,9 @@
     "repo": "nvim-lspconfig",
     "packageName": "nvim-lspconfig",
     "track": "tag",
-    "ref": "v2.11.0",
-    "rev": "b89138d9af0a96e6048e202a15765fc6b6416bd4",
-    "hash": "sha256-d1vDEfiNSo9ccSPqTHEFqXVFCPhp/0ZozTzcyLiJrGg="
+    "ref": "v2.14.0",
+    "rev": "f196f193519c804a86a0bf84d31663c3e80f6625",
+    "hash": "sha256-nQDbHD1Pu3GeyKj3/DTAfKRDEigRdNgxtEIgF45JGow="
   },
   "nvimNio": {
     "owner": "nvim-neotest",
@@ -434,9 +434,9 @@
     "repo": "rustaceanvim",
     "packageName": "rustaceanvim",
     "track": "tag",
-    "ref": "v9.2.0",
-    "rev": "f4051fb4662c43a568ce809a37e47c0f4e3d7a31",
-    "hash": "sha256-Xx/mGDMy+8v0eP2YzNVeGVL44oDyqpyEQHTil22+Xyg="
+    "ref": "v9.2.4",
+    "rev": "df10b902a13c4dc4283370c8b1f894dee52c4c7f",
+    "hash": "sha256-TN+AnBwjq88kh8XkksDOfJ61nH5ZX+OGxKjvjtG6rJQ="
   },
   "schemastore": {
     "owner": "b0o",
