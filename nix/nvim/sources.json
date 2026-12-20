@@ -30,18 +30,18 @@
     "repo": "astrocore",
     "packageName": "astrocore",
     "track": "tag",
-    "ref": "v3.1.2",
-    "rev": "f1ebf1d5b0bf4d92ab8c276a222fb39e02aad63e",
-    "hash": "sha256-rdn45y1i9YgqwoyGyzLS+fy7gh83XUSfSf8L5ek/hLo="
+    "ref": "v4.0.3",
+    "rev": "ea9b22aff1c49d117ae32cd459c3554a69294da8",
+    "hash": "sha256-gBzmtAODVR8wzBj+8EoKYEQnFbECmCkYP5s7cpeDcVY="
   },
   "astrolsp": {
     "owner": "AstroNvim",
     "repo": "astrolsp",
     "packageName": "astrolsp",
     "track": "tag",
-    "ref": "v4.1.0",
-    "rev": "41810aa99789c5fcd2480a0e4ba27d3038afdd61",
-    "hash": "sha256-0cGeeh84Hl5GKWzyncxgqyyP5km5OskQx8bOW7z+kd4="
+    "ref": "v5.0.1",
+    "rev": "3076ba9bbdde354bfcd085e55c0b41d4ac75b0a4",
+    "hash": "sha256-C11NLrYUEJadspeEdZpwWxSjJBPQJ7AdaaccxFCsNkM="
   },
   "astronvim": {
     "owner": "AstroNvim",
@@ -56,18 +56,18 @@
     "repo": "astrotheme",
     "packageName": "astrotheme",
     "track": "tag",
-    "ref": "v4.14.0",
-    "rev": "83c077c29195882f9583b45ea41154b2fb8935fb",
-    "hash": "sha256-wbJi34s3cPRTD0QEV2hWN1vywWlRYlIDVFTFj1sJMxM="
+    "ref": "v5.0.0",
+    "rev": "f57fdd3eaeaac5572e60325f2b78ee75676a11fd",
+    "hash": "sha256-AMmKztymlJ7+CDwgoLfv0Neai+RGNc5Ym8SMl3AZnDo="
   },
   "astroui": {
     "owner": "AstroNvim",
     "repo": "astroui",
     "packageName": "astroui",
     "track": "tag",
-    "ref": "v4.0.2",
-    "rev": "9a797715484a6e68fc32bdd4c81cb1246f72139f",
-    "hash": "sha256-WPCl2crE4r9fGHRHCKZQcmQnvogSRwE4+K9jFQrUTD0="
+    "ref": "v5.0.0",
+    "rev": "f3a7dd6b01d8394a5c0a5f285ba22911ec227b8f",
+    "hash": "sha256-Yppo/u7Ls9tWIqZWcmThO2xVlIX7GxXUW2ucQc/uRDs="
   },
   "betterEscape": {
     "owner": "max397574",
@@ -123,9 +123,9 @@
     "repo": "codecompanion.nvim",
     "packageName": "codecompanion.nvim",
     "track": "tag",
-    "ref": "v19.27.0",
-    "rev": "6794c8bcbe9e8614588749cafb5de29d7fa57c3b",
-    "hash": "sha256-8iJyUnsgdJsLqrMKasoaDjSiAwgWAEujF6GMEF9Jq2k="
+    "ref": "v20.6.0",
+    "rev": "bebdb352dff7d0f220c15fde45d02d51ecdf7f47",
+    "hash": "sha256-hB86aPFbKRnE6zyjB7De2lKWlJqzuOR1pM8Re0M+Iq0="
   },
   "cratesNvim": {
     "owner": "saecki",
