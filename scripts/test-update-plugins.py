@@ -10,10 +10,19 @@ import tempfile
 import unittest
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any
+from types import ModuleType
+from typing import Protocol, override
 
 
-def _load_updater_module() -> Any:
+class TagRefLike(Protocol):
+    @property
+    def object_sha(self) -> str: ...
+
+    @property
+    def object_type(self) -> str: ...
+
+
+def _load_updater_module() -> ModuleType:
     script_path = Path(__file__).with_name("update-plugins.py")
     spec = importlib.util.spec_from_file_location("update_plugins", script_path)
     assert spec is not None and spec.loader is not None
@@ -30,7 +39,7 @@ class FakeGitHub:
     def __init__(
         self,
         heads: dict[tuple[str, str], str] | None = None,
-        tags: dict[tuple[str, str], list[Any]] | None = None,
+        tags: dict[tuple[str, str], list[TagRefLike]] | None = None,
         resolved_tags: dict[tuple[str, str, str], str] | None = None,
     ) -> None:
         self._heads = heads or {}
@@ -38,15 +47,15 @@ class FakeGitHub:
         self._resolved = resolved_tags or {}
 
     def get_default_head(self, owner: str, repo: str) -> str:
-        return self._heads[(owner, repo)]
+        return self._heads[owner, repo]
 
-    def list_tag_refs(self, owner: str, repo: str) -> Sequence[Any]:
+    def list_tag_refs(self, owner: str, repo: str) -> Sequence[TagRefLike]:
         return self._tags.get((owner, repo), [])
 
-    def resolve_tag_commit(self, owner: str, repo: str, tag: Any) -> str:
+    def resolve_tag_commit(self, owner: str, repo: str, tag: TagRefLike) -> str:
         if tag.object_type == "commit":
             return tag.object_sha
-        return self._resolved[(owner, repo, tag.object_sha)]
+        return self._resolved[owner, repo, tag.object_sha]
 
 
 class FakeHasher:
@@ -130,6 +139,7 @@ class SelectTargetTagTests(unittest.TestCase):
 
 
 class UpdateFlowTests(unittest.TestCase):
+    @override
     def setUp(self) -> None:
         self.specs = {
             "branchPlugin": updater.PluginSpec(

@@ -15,7 +15,7 @@ import urllib.request
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Literal, Protocol
+from typing import Literal, Protocol
 
 TrackKind = Literal["tag", "branch"]
 UpdateMode = Literal["routine", "major", "all"]
@@ -97,8 +97,10 @@ class UrllibGitHubClient:
         self._token = token
         self._timeout = timeout
 
-    def _get_json(self, path: str) -> Any:
+    def _get_json(self, path: str) -> object:
         url = f"https://api.github.com{path}"
+        if not url.startswith("https://"):
+            raise ValueError(f"Refusing non-HTTPS URL: {url!r}")
         headers = {
             "Accept": "application/vnd.github+json",
             "User-Agent": "eevee-plugin-updater",
@@ -108,7 +110,9 @@ class UrllibGitHubClient:
             headers["Authorization"] = f"Bearer {self._token}"
         request = urllib.request.Request(url, headers=headers)
         try:
-            with urllib.request.urlopen(request, timeout=self._timeout) as response:
+            with urllib.request.urlopen(  # noqa: S310
+                request, timeout=self._timeout
+            ) as response:
                 return json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as err:
             body = err.read().decode("utf-8", errors="replace").strip()
@@ -118,6 +122,8 @@ class UrllibGitHubClient:
 
     def get_default_head(self, owner: str, repo: str) -> str:
         payload = self._get_json(f"/repos/{owner}/{repo}/commits/HEAD")
+        if not isinstance(payload, dict):
+            raise TypeError(f"{owner}/{repo}: unexpected commits/HEAD response")
         sha = payload.get("sha")
         if not isinstance(sha, str) or not sha:
             raise RuntimeError(f"{owner}/{repo}: unexpected commits/HEAD response")
@@ -129,6 +135,8 @@ class UrllibGitHubClient:
             raise TypeError(f"{owner}/{repo}: unexpected matching-refs/tags response")
         refs: list[TagRef] = []
         for item in payload:
+            if not isinstance(item, dict):
+                continue
             raw_ref = item.get("ref")
             obj = item.get("object")
             if not isinstance(raw_ref, str) or not raw_ref.startswith(TAG_REF_PREFIX):
@@ -155,9 +163,14 @@ class UrllibGitHubClient:
                 return sha
             if obj_type != "tag":
                 raise RuntimeError(
-                    f"{owner}/{repo} tag {tag.name}: unexpected git object type {obj_type!r}"
+                    f"{owner}/{repo} tag {tag.name}: "
+                    f"unexpected git object type {obj_type!r}"
                 )
             payload = self._get_json(f"/repos/{owner}/{repo}/git/tags/{sha}")
+            if not isinstance(payload, dict):
+                raise TypeError(
+                    f"{owner}/{repo} tag {tag.name}: malformed tag object {sha}"
+                )
             nested = payload.get("object")
             if not isinstance(nested, dict):
                 raise TypeError(
@@ -386,9 +399,10 @@ def format_summary_markdown(mode: UpdateMode, updates: Sequence[PluginUpdate]) -
         repo_slug = f"{upd.after.owner}/{upd.after.repo}"
         before_label = upd.before.ref or f"`{upd.before.rev[:7]}`"
         after_label = upd.after.ref or f"`{upd.after.rev[:7]}`"
-        compare_url = f"https://github.com/{repo_slug}/compare/{upd.before.rev[:7]}...{upd.after.rev[:7]}"
+        repo_url = f"https://github.com/{repo_slug}"
+        compare_url = f"{repo_url}/compare/{upd.before.rev[:7]}...{upd.after.rev[:7]}"
         lines.append(
-            f"| `{upd.after.package_name}` | [{repo_slug}](https://github.com/{repo_slug}) "
+            f"| `{upd.after.package_name}` | [{repo_slug}]({repo_url}) "
             f"| {before_label} -> {after_label} | [compare]({compare_url}) |"
         )
     return "\n".join(lines) + "\n"
@@ -406,7 +420,10 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--mode",
         choices=("routine", "major", "all"),
         default="routine",
-        help="Update class: routine (branch HEAD + minor/patch tags), major (major tags), or all",
+        help=(
+            "Update class: routine (branch HEAD + minor/patch tags), "
+            "major (major tags), or all"
+        ),
     )
     parser.add_argument(
         "--dry-run",

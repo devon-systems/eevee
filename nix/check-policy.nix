@@ -29,7 +29,7 @@
         profiles = ["core"];
       };
 
-      scripts-typecheck = inputs.dvnpkgs.lib.hygiene.mkScriptsTypecheck {
+      python-quality = inputs.dvnpkgs.lib.hygiene.mkPythonCheck {
         inherit lib pkgs;
         src = scriptsSource;
       };
