@@ -20,6 +20,7 @@ env:
   NIX_CONFIG: |
     access-tokens = github.com=${{ github.token }}
     accept-flake-config = true
+    allow-import-from-derivation = false
     connect-timeout = 5
     download-buffer-size = 268435456
     fallback = true
