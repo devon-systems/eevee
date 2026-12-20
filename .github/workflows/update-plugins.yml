@@ -51,8 +51,8 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
           token: ${{ steps.app-token.outputs.token }}
           persist-credentials: false
-      - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+      - name: Setup Nix
+        uses: devon-systems/.github/actions/setup-nix@8932f4901feb8810198e89a8f561c052025ad18b
       - name: Update plugin pins
         id: update
         env:
@@ -89,10 +89,10 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/branches/$DEFAULT_BRANCH/protection/required_status_checks" > "$RUNNER_TEMP/required-checks.json"
           jq -e '
             [.contexts[]?, .checks[]?.context] as $required |
-            ($required | index("check-flake") != null) and
+            ($required | index("check / check-flake") != null) and
             ($required | index("build-sylveon") != null)
           ' "$RUNNER_TEMP/required-checks.json" || {
-            echo "Require check-flake and build-sylveon before enabling auto-merge." >&2
+            echo "Require check / check-flake and build-sylveon before enabling auto-merge." >&2
             exit 1
           }
           gh pr merge "$PR_URL" --repo "$GITHUB_REPOSITORY" --auto --squash --match-head-commit "$PR_HEAD"

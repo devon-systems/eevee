@@ -1,0 +1,149 @@
+name: build-nix
+
+"on":
+  pull_request:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "**/*.md"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref }}
+
+env:
+  NIX_CONFIG: |
+    access-tokens = github.com=${{ github.token }}
+    accept-flake-config = true
+    allow-import-from-derivation = false
+    connect-timeout = 5
+    download-buffer-size = 268435456
+    fallback = true
+    http-connections = 64
+    max-substitution-jobs = 32
+
+jobs:
+  build-sylveon:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Check relevant paths
+        id: paths
+        uses: devon-systems/.github/actions/ci-paths@8932f4901feb8810198e89a8f561c052025ad18b
+        with:
+          paths: |
+            .
+            :(exclude)*.md
+            :(exclude)nix/packages/leafeon
+            :(exclude)scripts
+          label: sylveon build
+          skip-reason: no Sylveon changes
+      - name: Setup Nix
+        if: steps.paths.outputs.run == 'true'
+        uses: devon-systems/.github/actions/setup-nix@8932f4901feb8810198e89a8f561c052025ad18b
+        with:
+          cache-scope: build-sylveon
+          cachix-name: alyraffauf
+          cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
+      - name: Build Sylveon
+        if: steps.paths.outputs.run == 'true'
+        run: nix build --no-update-lock-file --print-out-paths .#sylveon
+
+  build-sylveon-darwin:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Check relevant paths
+        id: paths
+        uses: devon-systems/.github/actions/ci-paths@8932f4901feb8810198e89a8f561c052025ad18b
+        with:
+          paths: |
+            .
+            :(exclude)*.md
+            :(exclude)nix/packages/leafeon
+            :(exclude)scripts
+          label: sylveon darwin build
+          skip-reason: no Sylveon changes
+      - name: Setup Nix
+        if: steps.paths.outputs.run == 'true'
+        uses: devon-systems/.github/actions/setup-nix@8932f4901feb8810198e89a8f561c052025ad18b
+        with:
+          cache-scope: build-sylveon
+          cachix-name: alyraffauf
+          cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
+      - name: Build Sylveon (Darwin)
+        if: steps.paths.outputs.run == 'true'
+        run: nix build --no-update-lock-file --print-out-paths .#sylveon
+
+  build-leafeon:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Check relevant paths
+        id: paths
+        uses: devon-systems/.github/actions/ci-paths@8932f4901feb8810198e89a8f561c052025ad18b
+        with:
+          paths: |
+            .
+            :(exclude)*.md
+            :(exclude)nix/packages/sylveon
+            :(exclude)scripts
+          label: leafeon build
+          skip-reason: no Leafeon changes
+      - name: Setup Nix
+        if: steps.paths.outputs.run == 'true'
+        uses: devon-systems/.github/actions/setup-nix@8932f4901feb8810198e89a8f561c052025ad18b
+        with:
+          cache-scope: build-leafeon
+          cachix-name: alyraffauf
+          cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
+      - name: Build Leafeon
+        if: steps.paths.outputs.run == 'true'
+        run: nix build --no-update-lock-file --print-out-paths .#leafeon
+
+  build-leafeon-darwin:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Check relevant paths
+        id: paths
+        uses: devon-systems/.github/actions/ci-paths@8932f4901feb8810198e89a8f561c052025ad18b
+        with:
+          paths: |
+            .
+            :(exclude)*.md
+            :(exclude)nix/packages/sylveon
+            :(exclude)scripts
+          label: leafeon darwin build
+          skip-reason: no Leafeon changes
+      - name: Setup Nix
+        if: steps.paths.outputs.run == 'true'
+        uses: devon-systems/.github/actions/setup-nix@8932f4901feb8810198e89a8f561c052025ad18b
+        with:
+          cache-scope: build-leafeon
+          cachix-name: alyraffauf
+          cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
+      - name: Build Leafeon (Darwin)
+        if: steps.paths.outputs.run == 'true'
+        run: nix build --no-update-lock-file --print-out-paths .#leafeon
