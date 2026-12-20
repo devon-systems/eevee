@@ -112,7 +112,9 @@ class UrllibGitHubClient:
                 return json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as err:
             body = err.read().decode("utf-8", errors="replace").strip()
-            raise RuntimeError(f"GitHub API {path} failed with HTTP {err.code}: {body}") from err
+            raise RuntimeError(
+                f"GitHub API {path} failed with HTTP {err.code}: {body}"
+            ) from err
 
     def get_default_head(self, owner: str, repo: str) -> str:
         payload = self._get_json(f"/repos/{owner}/{repo}/commits/HEAD")
@@ -124,7 +126,7 @@ class UrllibGitHubClient:
     def list_tag_refs(self, owner: str, repo: str) -> list[TagRef]:
         payload = self._get_json(f"/repos/{owner}/{repo}/git/matching-refs/tags")
         if not isinstance(payload, list):
-            raise RuntimeError(f"{owner}/{repo}: unexpected matching-refs/tags response")
+            raise TypeError(f"{owner}/{repo}: unexpected matching-refs/tags response")
         refs: list[TagRef] = []
         for item in payload:
             raw_ref = item.get("ref")
@@ -136,7 +138,13 @@ class UrllibGitHubClient:
             sha = obj.get("sha")
             obj_type = obj.get("type")
             if isinstance(sha, str) and isinstance(obj_type, str):
-                refs.append(TagRef(name=raw_ref.removeprefix(TAG_REF_PREFIX), object_sha=sha, object_type=obj_type))
+                refs.append(
+                    TagRef(
+                        name=raw_ref.removeprefix(TAG_REF_PREFIX),
+                        object_sha=sha,
+                        object_type=obj_type,
+                    )
+                )
         return refs
 
     def resolve_tag_commit(self, owner: str, repo: str, tag: TagRef) -> str:
@@ -146,17 +154,25 @@ class UrllibGitHubClient:
             if obj_type == "commit":
                 return sha
             if obj_type != "tag":
-                raise RuntimeError(f"{owner}/{repo} tag {tag.name}: unexpected git object type {obj_type!r}")
+                raise RuntimeError(
+                    f"{owner}/{repo} tag {tag.name}: unexpected git object type {obj_type!r}"
+                )
             payload = self._get_json(f"/repos/{owner}/{repo}/git/tags/{sha}")
             nested = payload.get("object")
             if not isinstance(nested, dict):
-                raise RuntimeError(f"{owner}/{repo} tag {tag.name}: malformed tag object {sha}")
+                raise TypeError(
+                    f"{owner}/{repo} tag {tag.name}: malformed tag object {sha}"
+                )
             next_sha = nested.get("sha")
             next_type = nested.get("type")
             if not isinstance(next_sha, str) or not isinstance(next_type, str):
-                raise RuntimeError(f"{owner}/{repo} tag {tag.name}: malformed nested object {sha}")
+                raise TypeError(
+                    f"{owner}/{repo} tag {tag.name}: malformed nested object {sha}"
+                )
             sha, obj_type = next_sha, next_type
-        raise RuntimeError(f"{owner}/{repo} tag {tag.name}: annotated tag chain exceeded depth limit")
+        raise RuntimeError(
+            f"{owner}/{repo} tag {tag.name}: annotated tag chain exceeded depth limit"
+        )
 
 
 class NixStoreHasher:
@@ -171,7 +187,9 @@ class NixStoreHasher:
         payload = json.loads(result.stdout)
         digest = payload.get("hash")
         if not isinstance(digest, str) or not digest.startswith("sha256-"):
-            raise RuntimeError(f"nix store prefetch-file returned invalid hash for {url}: {payload!r}")
+            raise RuntimeError(
+                f"nix store prefetch-file returned invalid hash for {url}: {payload!r}"
+            )
         return digest
 
 
@@ -190,7 +208,9 @@ def select_target_tag(
 ) -> tuple[TagRef, Literal["minor", "major"]] | None:
     current_ver = parse_semver_tag(current_ref)
     if current_ver is None:
-        raise ValueError(f"Current tag ref {current_ref!r} is not a supported semver tag")
+        raise ValueError(
+            f"Current tag ref {current_ref!r} is not a supported semver tag"
+        )
 
     prefer_v_prefix = current_ref.startswith("v")
     candidates: list[tuple[SemVer, int, TagRef]] = []
@@ -211,19 +231,23 @@ def select_target_tag(
     if not candidates:
         return None
 
-    best_ver, _, best_tag = max(candidates, key=lambda item: (item[0].as_tuple(), item[1], item[2].name))
-    kind: Literal["minor", "major"] = "major" if best_ver.major > current_ver.major else "minor"
+    best_ver, _, best_tag = max(
+        candidates, key=lambda item: (item[0].as_tuple(), item[1], item[2].name)
+    )
+    kind: Literal["minor", "major"] = (
+        "major" if best_ver.major > current_ver.major else "minor"
+    )
     return best_tag, kind
 
 
 def load_sources(path: Path) -> dict[str, PluginSpec]:
     raw = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(raw, dict):
-        raise ValueError(f"{path}: expected JSON object")
+        raise TypeError(f"{path}: expected JSON object")
     specs: dict[str, PluginSpec] = {}
     for name, entry in sorted(raw.items()):
         if not isinstance(entry, dict):
-            raise ValueError(f"{path}: plugin {name!r} must be a JSON object")
+            raise TypeError(f"{path}: plugin {name!r} must be a JSON object")
         track = entry.get("track")
         if track not in ("tag", "branch"):
             raise ValueError(f"{path}: plugin {name!r} has invalid track {track!r}")
@@ -265,7 +289,11 @@ def check_plugin(
         new_rev = github.get_default_head(spec.owner, spec.repo)
         if new_rev == spec.rev:
             return None
-        new_hash = spec.hash if dry_run else hasher.prefetch_github(spec.owner, spec.repo, new_rev)
+        new_hash = (
+            spec.hash
+            if dry_run
+            else hasher.prefetch_github(spec.owner, spec.repo, new_rev)
+        )
         updated = PluginSpec(
             name=spec.name,
             owner=spec.owner,
@@ -286,7 +314,9 @@ def check_plugin(
     new_rev = github.resolve_tag_commit(spec.owner, spec.repo, target_tag)
     if new_rev == spec.rev and target_tag.name == spec.ref:
         return None
-    new_hash = spec.hash if dry_run else hasher.prefetch_github(spec.owner, spec.repo, new_rev)
+    new_hash = (
+        spec.hash if dry_run else hasher.prefetch_github(spec.owner, spec.repo, new_rev)
+    )
     updated = PluginSpec(
         name=spec.name,
         owner=spec.owner,
@@ -356,9 +386,7 @@ def format_summary_markdown(mode: UpdateMode, updates: Sequence[PluginUpdate]) -
         repo_slug = f"{upd.after.owner}/{upd.after.repo}"
         before_label = upd.before.ref or f"`{upd.before.rev[:7]}`"
         after_label = upd.after.ref or f"`{upd.after.rev[:7]}`"
-        compare_url = (
-            f"https://github.com/{repo_slug}/compare/{upd.before.rev[:7]}...{upd.after.rev[:7]}"
-        )
+        compare_url = f"https://github.com/{repo_slug}/compare/{upd.before.rev[:7]}...{upd.after.rev[:7]}"
         lines.append(
             f"| `{upd.after.package_name}` | [{repo_slug}](https://github.com/{repo_slug}) "
             f"| {before_label} -> {after_label} | [compare]({compare_url}) |"
@@ -424,7 +452,9 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     title = format_pr_title(args.mode, updates) if updates else ""
     if updates and args.summary is not None:
-        args.summary.write_text(format_summary_markdown(args.mode, updates), encoding="utf-8")
+        args.summary.write_text(
+            format_summary_markdown(args.mode, updates), encoding="utf-8"
+        )
 
     if args.github_output is not None:
         with args.github_output.open("a", encoding="utf-8") as fh:

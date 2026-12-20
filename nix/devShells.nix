@@ -1,17 +1,18 @@
 _: {
   perSystem = {pkgs, ...}: {
     devShells.default = pkgs.mkShell {
-      packages = with pkgs; [
-        alejandra
-        deadnix
-        git
-        nixd
-        statix
+      packages = [
+        pkgs.alejandra
+        pkgs.deadnix
+        pkgs.git
+        pkgs.jq
+        pkgs.just
+        pkgs.nixd
+        pkgs.python3
+        pkgs.ruff
+        pkgs.statix
+        pkgs.ty
       ];
-
-      shellHook = ''
-        echo "eevee development shell"
-      '';
     };
   };
 }

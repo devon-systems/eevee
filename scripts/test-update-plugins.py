@@ -66,7 +66,14 @@ class ParseSemVerTests(unittest.TestCase):
         self.assertEqual(updater.parse_semver_tag("5.0"), updater.SemVer(5, 0, 0))
 
     def test_ignores_prereleases_and_non_semver_tags(self) -> None:
-        for raw in ("v2.0.0-alpha.1", "v1.0.0-rc1", "nightly", "stable", "v1", "v1.2.3.4"):
+        for raw in (
+            "v2.0.0-alpha.1",
+            "v1.0.0-rc1",
+            "nightly",
+            "stable",
+            "v1",
+            "v1.2.3.4",
+        ):
             self.assertIsNone(updater.parse_semver_tag(raw), raw)
 
 
@@ -161,50 +168,78 @@ class UpdateFlowTests(unittest.TestCase):
             },
             tags={
                 ("acme", "tag.nvim"): [
-                    updater.TagRef("v1.2.0", "3333333333333333333333333333333333333333", "commit"),
+                    updater.TagRef(
+                        "v1.2.0", "3333333333333333333333333333333333333333", "commit"
+                    ),
                     updater.TagRef("v1.3.0", "tagobj130", "tag"),
                     updater.TagRef("v2.0.0", "tagobj200", "tag"),
                 ]
             },
             resolved_tags={
-                ("acme", "tag.nvim", "tagobj130"): "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-                ("acme", "tag.nvim", "tagobj200"): "cccccccccccccccccccccccccccccccccccccccc",
+                (
+                    "acme",
+                    "tag.nvim",
+                    "tagobj130",
+                ): "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                (
+                    "acme",
+                    "tag.nvim",
+                    "tagobj200",
+                ): "cccccccccccccccccccccccccccccccccccccccc",
             },
         )
 
-    def test_routine_updates_branch_and_minor_tag_and_skips_unchanged_hash(self) -> None:
+    def test_routine_updates_branch_and_minor_tag_and_skips_unchanged_hash(
+        self,
+    ) -> None:
         hasher = FakeHasher()
-        new_specs, updates = updater.update_all(self.specs, "routine", self.github, hasher, workers=2)
+        new_specs, updates = updater.update_all(
+            self.specs, "routine", self.github, hasher, workers=2
+        )
         self.assertEqual([u.after.name for u in updates], ["branchPlugin", "tagPlugin"])
-        self.assertEqual(new_specs["branchPlugin"].rev, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+        self.assertEqual(
+            new_specs["branchPlugin"].rev, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        )
         self.assertEqual(new_specs["tagPlugin"].ref, "v1.3.0")
-        self.assertEqual(new_specs["tagPlugin"].rev, "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb")
+        self.assertEqual(
+            new_specs["tagPlugin"].rev, "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        )
         self.assertEqual(new_specs["unchangedBranch"].hash, "sha256-same")
         self.assertEqual(len(hasher.calls), 2)
 
     def test_major_updates_only_major_tag_and_leaves_branch_untouched(self) -> None:
         hasher = FakeHasher()
-        new_specs, updates = updater.update_all(self.specs, "major", self.github, hasher, workers=2)
+        new_specs, updates = updater.update_all(
+            self.specs, "major", self.github, hasher, workers=2
+        )
         self.assertEqual([u.after.name for u in updates], ["tagPlugin"])
         self.assertEqual(new_specs["tagPlugin"].ref, "v2.0.0")
-        self.assertEqual(new_specs["tagPlugin"].rev, "cccccccccccccccccccccccccccccccccccccccc")
+        self.assertEqual(
+            new_specs["tagPlugin"].rev, "cccccccccccccccccccccccccccccccccccccccc"
+        )
         self.assertEqual(new_specs["branchPlugin"].rev, self.specs["branchPlugin"].rev)
         self.assertEqual(len(hasher.calls), 1)
 
     def test_dry_run_never_invokes_hasher(self) -> None:
         hasher = FakeHasher()
-        _, updates = updater.update_all(self.specs, "routine", self.github, hasher, dry_run=True, workers=2)
+        _, updates = updater.update_all(
+            self.specs, "routine", self.github, hasher, dry_run=True, workers=2
+        )
         self.assertEqual(len(updates), 2)
         self.assertEqual(hasher.calls, [])
 
-    def test_save_and_load_preserves_canonical_field_order_and_round_trips(self) -> None:
+    def test_save_and_load_preserves_canonical_field_order_and_round_trips(
+        self,
+    ) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             path = Path(tmpdir) / "sources.json"
             updater.save_sources(path, self.specs)
             raw_text = path.read_text(encoding="utf-8")
             self.assertTrue(raw_text.endswith("\n"))
             parsed = json.loads(raw_text)
-            self.assertEqual(list(parsed.keys()), ["branchPlugin", "tagPlugin", "unchangedBranch"])
+            self.assertEqual(
+                list(parsed.keys()), ["branchPlugin", "tagPlugin", "unchangedBranch"]
+            )
             self.assertEqual(
                 list(parsed["tagPlugin"].keys()),
                 ["owner", "repo", "packageName", "track", "ref", "rev", "hash"],
@@ -217,18 +252,24 @@ class UpdateFlowTests(unittest.TestCase):
 
     def test_format_title_and_summary_cover_single_and_multi_updates(self) -> None:
         hasher = FakeHasher()
-        _, major_updates = updater.update_all(self.specs, "major", self.github, hasher, workers=1)
+        _, major_updates = updater.update_all(
+            self.specs, "major", self.github, hasher, workers=1
+        )
         self.assertEqual(
             updater.format_pr_title("major", major_updates),
             "chore(plugins)!: bump tag.nvim from v1.2.0 to v2.0.0",
         )
-        _, routine_updates = updater.update_all(self.specs, "routine", self.github, hasher, workers=1)
+        _, routine_updates = updater.update_all(
+            self.specs, "routine", self.github, hasher, workers=1
+        )
         self.assertEqual(
             updater.format_pr_title("routine", routine_updates),
             "chore(plugins): update 2 plugins",
         )
         summary = updater.format_summary_markdown("major", major_updates)
-        self.assertIn("https://github.com/acme/tag.nvim/compare/3333333...ccccccc", summary)
+        self.assertIn(
+            "https://github.com/acme/tag.nvim/compare/3333333...ccccccc", summary
+        )
         self.assertIn("v1.2.0 -> v2.0.0", summary)
 
 
